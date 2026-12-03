@@ -113,18 +113,25 @@ if(WIN32 AND QTC_TASKTREE_INCLUDE_DIR)
 endif()
 
 
-# Plugin Development SDK omits some plugin-private headers (e.g. debugger) that
-# remain in the Qt Creator.app bundle.
-if(APPLE)
-    foreach(_prefix IN LISTS CMAKE_PREFIX_PATH)
-        if(_prefix MATCHES "/Qt Creator\.sdk$")
-            get_filename_component(_qt_root "${_prefix}" DIRECTORY)
-            target_include_directories(Qt_MCP_Plugin PRIVATE
-                "${_qt_root}/Qt Creator.app/Contents/Resources/Headers/qtcreator/src/plugins")
-            break()
-        endif()
-    endforeach()
-endif()
+# Historically the Plugin Development SDK omitted some plugin-private headers
+# (debugger, etc.) so we also added the Qt Creator.app bundle headers tree. As
+# of Qt Creator 21.0.0 the SDK ships the full plugin header tree, so this is
+# unneeded - and actively harmful, because app-bundle copies of some headers
+# (e.g. projectexplorer/runconfiguration.h) ship without a required include
+# (utils/commandline.h) that only exists in the canonical SDK copy. The
+# app-bundle path, added as -I, would shadow the SDK's -isystem paths. Leaving
+# this block commented out as a historical note in case a future SDK regresses.
+#
+# if(APPLE)
+#     foreach(_prefix IN LISTS CMAKE_PREFIX_PATH)
+#         if(_prefix MATCHES "/Qt Creator\.sdk$")
+#             get_filename_component(_qt_root "${_prefix}" DIRECTORY)
+#             target_include_directories(Qt_MCP_Plugin PRIVATE
+#                 "${_qt_root}/Qt Creator.app/Contents/Resources/Headers/qtcreator/src/plugins")
+#             break()
+#         endif()
+#     endforeach()
+# endif()
 
 
 # Set plugin properties without version in filename

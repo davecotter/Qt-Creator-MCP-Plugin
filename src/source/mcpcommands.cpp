@@ -32,6 +32,7 @@
 #include <QPlainTextEdit>
 #include <QTextDocument>
 #include <QWidget>
+#include <QMainWindow>  // Qt Creator 21 no longer transitively pulls this in via ICore
 #include <QDialog>
 #include <QAbstractButton>
 #include <QPushButton>
